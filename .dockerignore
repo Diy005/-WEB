@@ -1,0 +1,9 @@
+.git
+.gitignore
+.DS_Store
+**/.venv
+**/node_modules
+**/__pycache__
+**/dist
+*.docx
+docs/screenshots

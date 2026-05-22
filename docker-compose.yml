@@ -1,0 +1,44 @@
+services:
+  django:
+    build: ./backend-django
+    container_name: news-django
+    ports:
+      - "8020:8000"
+    environment:
+      DJANGO_DB_PATH: /data/db.sqlite3
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: "*"
+    volumes:
+      - db-data:/data
+      - ./backend-django:/app
+    restart: unless-stopped
+
+  fastapi:
+    build: ./backend-fastapi
+    container_name: news-fastapi
+    ports:
+      - "8021:8001"
+    environment:
+      DJANGO_DB_PATH: /data/db.sqlite3
+    volumes:
+      - db-data:/data
+      - ./backend-fastapi:/app
+    depends_on:
+      - django
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend-react
+      args:
+        # Адрес FastAPI с точки зрения браузера пользователя.
+        VITE_API_BASE: http://localhost:8021
+    container_name: news-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - fastapi
+    restart: unless-stopped
+
+volumes:
+  db-data:
